@@ -62,6 +62,32 @@ python api_server.py
 # API available at http://localhost:8000
 ```
 
+## 🔐 Security
+
+The API uses API Key authentication. All requests (except `/health`) require an `X-API-Key` header.
+
+**Generate a secure API key:**
+```bash
+openssl rand -hex 32
+```
+
+**Set in environment:**
+```bash
+# Python API (Render)
+API_KEY=your-secure-random-key-here
+
+# Next.js Dashboard (Render)
+NEXT_PUBLIC_API_KEY=your-secure-random-key-here
+```
+
+**Usage:**
+```bash
+curl -X POST https://autotik-2.onrender.com/download \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: your-secure-random-key-here" \
+  -d '{"video_url": "https://www.tiktok.com/@user/video/123"}'
+```
+
 ## Deploy to Render
 
 ### 1. Push to GitHub
