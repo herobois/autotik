@@ -127,6 +127,61 @@ https://your-service.onrender.com
 
 ## API Endpoints
 
+### 🎯 Smart Processing (Recommended)
+
+Auto-detects video or profile URL and processes accordingly:
+
+```bash
+POST /process
+Content-Type: application/json
+X-API-Key: your-api-key
+
+{
+  "url": "https://www.tiktok.com/@username/video/123",
+  "batch_size": 50  # Only for profile URLs
+}
+```
+
+**Video URL Response:**
+```json
+{
+  "job_id": "uuid",
+  "url_type": "video",
+  "status": "pending",
+  "message": "Single video processing started"
+}
+```
+
+**Profile URL Response:**
+```json
+{
+  "job_id": "uuid",
+  "url_type": "profile",
+  "status": "pending",
+  "message": "Profile batch processing started"
+}
+```
+
+### Stream Real-time Progress (SSE)
+
+```bash
+GET /jobs/{job_id}/stream
+X-API-Key: your-api-key
+```
+
+Returns Server-Sent Events with live progress:
+```
+data: 🎬 Starting single video processing
+data: 📡 Extracting video data...
+data: ✅ Downloaded: 25.3 MB
+data: ☁️ Uploading to Cloudflare R2...
+data: ✅ Uploaded to R2
+data: 📤 Posting to your TikTok...
+data: ✅ Posted to TikTok
+data: 🗑️ Deleting from R2...
+data: 🎉 Single video processing completed!
+```
+
 ### Download Single Video
 
 ```bash
@@ -214,6 +269,33 @@ Update the API endpoint in `tiktok-admin/app/page.tsx` to your Render URL.
 - Use Render paid plan ($7/month) for always-on service
 
 ## Troubleshooting
+
+### R2 Access Denied Error
+
+If you see `botocore.exceptions.ClientError: An error occurred (AccessDenied) when calling the PutObject operation`:
+
+**Solution 1: Check Render Environment Variables**
+1. Go to [Render Dashboard](https://dashboard.render.com)
+2. Click your service: `tiktok-automation-api` or `autotik-2`
+3. Click **Environment** tab
+4. Verify these exist and are correct:
+   ```
+   CLOUDFLARE_ACCOUNT_ID=f124549e6ec6656983b6b202dd3318cf
+   CLOUDFLARE_R2_ACCESS_KEY_ID=f234c93ad09f2dbb76abc63a9a5c84f4
+   CLOUDFLARE_R2_SECRET_ACCESS_KEY=c9320741d80506c95bc18fc7076926ce4f6ea36facf1d9855e6b15926d69a638
+   CLOUDFLARE_R2_BUCKET_NAME=tiktok-videos
+   ```
+5. Click **Save Changes** (this triggers redeploy)
+
+**Solution 2: Regenerate R2 Token**
+1. Go to [Cloudflare Dashboard](https://dash.cloudflare.com) → R2
+2. Click **Manage R2 API Tokens**
+3. Create new token with:
+   - **Permissions**: ✅ Object Read & Write
+   - **Buckets**: Include `tiktok-videos`
+4. Copy new credentials
+5. Update in Render environment variables
+6. Redeploy
 
 **Cookies expired:**
 ```bash
