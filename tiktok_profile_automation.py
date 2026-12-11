@@ -68,11 +68,26 @@ def upload_to_r2(file_path: Path, object_key: str) -> str:
     bucket = os.getenv("CLOUDFLARE_R2_BUCKET_NAME", "tiktok-videos")
     r2 = get_r2_client()
     
-    with open(file_path, "rb") as f:
-        r2.upload_fileobj(f, bucket, object_key)
-    
-    print(f"  ✓ Uploaded to R2: {object_key}")
-    return object_key
+    try:
+        with open(file_path, "rb") as f:
+            r2.upload_fileobj(f, bucket, object_key)
+        
+        print(f"  ✓ Uploaded to R2: {object_key}")
+        return object_key
+    except Exception as e:
+        error_msg = str(e)
+        if "AccessDenied" in error_msg:
+            raise Exception(
+                "R2 Access Denied. Check:\n"
+                "1. Cloudflare R2 token has 'Object Read & Write' permissions\n"
+                "2. Environment variables are set correctly in Render:\n"
+                f"   - CLOUDFLARE_ACCOUNT_ID\n"
+                f"   - CLOUDFLARE_R2_ACCESS_KEY_ID\n"
+                f"   - CLOUDFLARE_R2_SECRET_ACCESS_KEY\n"
+                f"   - CLOUDFLARE_R2_BUCKET_NAME = {bucket}\n"
+                f"Original error: {error_msg}"
+            )
+        raise
 
 
 def download_from_r2(object_key: str, dest_path: Path):
