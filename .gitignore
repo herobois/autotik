@@ -1,0 +1,27 @@
+# Environment
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Downloads
+*.mp4
+debug_*.html
+debug_*.json
+debug_*.txt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Next.js
+tiktok-admin/.next/
+tiktok-admin/node_modules/
+tiktok-admin/out/
