@@ -1,7 +1,7 @@
 services:
   - type: web
     name: tiktok-automation-api
-    env: docker
+    runtime: docker
     region: oregon
     plan: free
     dockerfilePath: ./Dockerfile
