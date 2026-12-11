@@ -9,7 +9,8 @@ import asyncio
 import tempfile
 from pathlib import Path
 from typing import Optional
-from fastapi import FastAPI, HTTPException, BackgroundTasks
+from fastapi import FastAPI, HTTPException, BackgroundTasks, Security, Depends
+from fastapi.security import APIKeyHeader
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import uvicorn
@@ -17,6 +18,24 @@ import uvicorn
 # Load environment variables
 from dotenv import load_dotenv
 load_dotenv()
+
+# API Key Configuration
+API_KEY = os.getenv("API_KEY", "your-secret-key-here")
+api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+async def verify_api_key(api_key: str = Security(api_key_header)):
+    """Verify API key from request header"""
+    if api_key is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Missing API Key. Include 'X-API-Key' header."
+        )
+    if api_key != API_KEY:
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid API Key"
+        )
+    return api_key
 
 app = FastAPI(
     title="TikTok Automation API",
@@ -62,6 +81,7 @@ async def root():
     return {
         "service": "TikTok Automation API",
         "status": "running",
+        "authentication": "API Key required (X-API-Key header)",
         "endpoints": {
             "/download": "Download single video",
             "/profile/automate": "Automate profile videos",
@@ -71,18 +91,21 @@ async def root():
 
 @app.get("/health")
 async def health_check():
-    """Health check for Render"""
+    """Health check for Render (no auth required)"""
     return {"status": "healthy"}
 
 @app.post("/download")
-async def download_video(request: DownloadRequest):
+async def download_video(request: DownloadRequest, api_key: str = Depends(verify_api_key)):
     """
     Download a single TikTok video (no watermark)
     Returns video metadata and R2 URL
     """
     try:
+        # Import here to avoid import errors if modules aren't available
+        import sys
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        
         from tiktok_downloader import run, extract_video_id, pick_best_url, download_file, COOKIES
-        import json
         
         video_url = request.video_url
         video_id = extract_video_id(video_url)
@@ -126,11 +149,15 @@ async def download_video(request: DownloadRequest):
             "quality": label,
         }
     
+    except ImportError as e:
+        raise HTTPException(status_code=500, detail=f"Import error: {str(e)}")
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        import traceback
+        error_detail = f"{str(e)}\n\nTraceback:\n{traceback.format_exc()}"
+        raise HTTPException(status_code=500, detail=error_detail)
 
 @app.post("/profile/automate")
-async def automate_profile(request: ProfileRequest, background_tasks: BackgroundTasks):
+async def automate_profile(request: ProfileRequest, background_tasks: BackgroundTasks, api_key: str = Depends(verify_api_key)):
     """
     Start profile automation in background
     Returns job_id to track progress
@@ -156,7 +183,7 @@ async def automate_profile(request: ProfileRequest, background_tasks: Background
     }
 
 @app.get("/jobs/{job_id}")
-async def get_job_status(job_id: str):
+async def get_job_status(job_id: str, api_key: str = Depends(verify_api_key)):
     """Get job status and progress"""
     if job_id not in jobs:
         raise HTTPException(status_code=404, detail="Job not found")
