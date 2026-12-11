@@ -252,7 +252,7 @@ async def upload_to_tiktok(video_path: Path, caption: str) -> bool:
     print(f"\n  → Uploading to TikTok...")
     
     async with async_playwright() as pw:
-        browser = await pw.chromium.launch(headless=False)
+        browser = await pw.chromium.launch(headless=True)
         ctx = await browser.new_context(
             user_agent=(
                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
