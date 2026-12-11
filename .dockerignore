@@ -1,0 +1,37 @@
+# Environment
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Downloads
+*.mp4
+debug_*.html
+debug_*.json
+debug_*.txt
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Next.js
+tiktok-admin/
+
+# Test files
+test.py
+khatridada.py
+jubin.py
+test_api.sh
+
+# OS
+.DS_Store
+Thumbs.db

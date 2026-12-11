@@ -1,14 +1,10 @@
 services:
   - type: web
     name: tiktok-automation-api
-    env: python
+    env: docker
     region: oregon
     plan: free
-    buildCommand: |
-      pip install -r requirements.txt
-      playwright install chromium
-      playwright install-deps
-    startCommand: python api_server.py
+    dockerfilePath: ./Dockerfile
     envVars:
       - key: CLOUDFLARE_ACCOUNT_ID
         sync: false
@@ -18,5 +14,3 @@ services:
         sync: false
       - key: CLOUDFLARE_R2_BUCKET_NAME
         value: tiktok-videos
-      - key: PYTHON_VERSION
-        value: 3.11.0
